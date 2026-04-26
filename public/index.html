@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexVelt - AI Job Discovery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-mesh">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="glass-header">
+            <div class="logo">
+                <i class="fa-solid fa-bolt"></i>
+                <h1>NexVelt Job AI</h1>
+            </div>
+            <div class="header-stats">
+                <div class="stat-pill">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span id="total-jobs-count">0</span> Jobs Found
+                </div>
+            </div>
+            <div class="actions">
+                <a href="/api/jobs/download" class="btn btn-primary" download>
+                    <i class="fa-solid fa-download"></i> Export JSON
+                </a>
+            </div>
+        </header>
+
+        <main class="content">
+            <aside class="sidebar glass-panel">
+                <h3>Filters</h3>
+                
+                <div class="filter-group">
+                    <label>Source Platform</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="source" value="" checked>
+                            <span class="radio-custom">All Sources</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="source" value="greenhouse">
+                            <span class="radio-custom">Greenhouse</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="source" value="lever">
+                            <span class="radio-custom">Lever</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="source" value="google">
+                            <span class="radio-custom">Google / LinkedIn</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>Location</label>
+                    <div class="search-box">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <input type="text" id="location-filter" placeholder="e.g. Remote, India...">
+                    </div>
+                </div>
+
+                <button id="apply-filters" class="btn btn-secondary full-width">Apply Filters</button>
+            </aside>
+
+            <section class="job-list-container glass-panel">
+                <div class="list-header">
+                    <h2>Latest Opportunities</h2>
+                    <div class="pagination-controls">
+                        <button id="prev-page" class="btn-icon" disabled><i class="fa-solid fa-chevron-left"></i></button>
+                        <span id="page-indicator">Page 1</span>
+                        <button id="next-page" class="btn-icon"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                
+                <div id="loading-state" class="loading-container">
+                    <div class="spinner"></div>
+                    <p>Fetching jobs...</p>
+                </div>
+
+                <div id="job-grid" class="job-grid">
+                    <!-- Jobs will be injected here via JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
