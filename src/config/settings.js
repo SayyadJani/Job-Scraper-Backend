@@ -2,16 +2,22 @@
 module.exports = {
   google: {
     queries: [
-      'site:linkedin.com/jobs/view software engineer India',
-      'site:linkedin.com/jobs/view backend developer India',
-      'site:linkedin.com/jobs/view frontend developer India',
-      'site:linkedin.com/jobs/view full stack developer India',
+      'site:boards.greenhouse.io software engineer United States',
+      'site:jobs.lever.co backend engineer United Kingdom',
+      'site:myworkdayjobs.com frontend engineer Europe',
+      'site:boards.greenhouse.io full stack developer Australia',
     ],
     maxResultsPerQuery: 20,
-    delayMs: 3000,         // Delay between requests
+    delayMs: 2000,
   },
   scraper: {
-    headless: true,        // Run browser in background
+    headless: true,
     timeout: 30000,
+    concurrency: 4,
+    retries: 2,
+    maxAgeDays: 30,
+  },
+  filtering: {
+    allowedCountries: ['US', 'UK', 'EU', 'AU', 'NZ'],
   }
 };

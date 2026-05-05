@@ -4,7 +4,7 @@ const fs = require('fs');
 const { isDuplicate } = require('./deduplicator');
 
 async function saveJob(jobData) {
-  const exists = await isDuplicate(jobData.link);
+  const exists = await isDuplicate(jobData.job_url || jobData.link);
   if (exists) return false;   // Skip duplicate
 
   if (process.env.USE_MONGODB === 'true') {

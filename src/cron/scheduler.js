@@ -1,20 +1,9 @@
 // src/cron/scheduler.js
 const cron = require('node-cron');
-const { runAllScrapers } = require('../scrapers/index');
-const { saveJob } = require('../utils/jobSaver');
-const { exportToJson } = require('../utils/exportJson');
+const { runScrapingAndSave } = require('../utils/runScrapingAndSave');
 
 async function runScrapeJob() {
-  const jobs = await runAllScrapers();
-  let saved = 0;
-
-  for (const job of jobs) {
-    const wasSaved = await saveJob(job);
-    if (wasSaved) saved++;
-  }
-
-  console.log(`Saved ${saved} new jobs (${jobs.length - saved} duplicates skipped)`);
-  await exportToJson();   // Always update the JSON output
+  return runScrapingAndSave();
 }
 
 function startCron() {

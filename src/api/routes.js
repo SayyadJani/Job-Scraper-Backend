@@ -12,21 +12,29 @@ router.get('/jobs', async (req, res) => {
     const filter = {};
     if (source)   filter.source = source;
     if (location) filter.location = new RegExp(location, 'i');
+    const pageNumber = Math.max(1, Number(page) || 1);
+    const limitNumber = Math.max(1, Number(limit) || 50);
 
     if (process.env.USE_MONGODB === 'true') {
       const jobs = await Job.find(filter)
         .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(Number(limit));
+        .skip((pageNumber - 1) * limitNumber)
+        .limit(limitNumber);
       const total = await Job.countDocuments(filter);
-      return res.json({ success: true, total, page: Number(page), jobs });
+      return res.json({ success: true, total, page: pageNumber, jobs });
     }
 
     // JSON file fallback
     const outputPath = process.env.OUTPUT_PATH || './output/jobs.json';
     if (!fs.existsSync(outputPath)) return res.json({ success: true, jobs: [] });
     const allJobs = JSON.parse(fs.readFileSync(outputPath, 'utf-8'));
-    return res.json({ success: true, total: allJobs.length, jobs: allJobs });
+    const filteredJobs = allJobs.filter(job => {
+      if (filter.source && job.source !== filter.source) return false;
+      if (filter.location && !filter.location.test(job.location || '')) return false;
+      return true;
+    });
+    const pagedJobs = filteredJobs.slice((pageNumber - 1) * limitNumber, pageNumber * limitNumber);
+    return res.json({ success: true, total: filteredJobs.length, page: pageNumber, jobs: pagedJobs });
 
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
