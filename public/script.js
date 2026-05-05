@@ -1,6 +1,53 @@
 let currentPage = 1;
 const limit = 20;
 
+function decodeHtmlEntities(value) {
+    return String(value || '')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&#x27;/g, "'");
+}
+
+function formatJobDate(job) {
+    const rawDate = job.date_posted || job.scraped_at || job.scrapedAt;
+    if (!rawDate) return 'Unknown date';
+
+    const parsedDate = new Date(rawDate);
+    if (Number.isNaN(parsedDate.getTime())) return 'Unknown date';
+
+    return parsedDate.toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric'
+    });
+}
+
+function normalizeJobUrl(job) {
+    const rawUrl = job.job_url || job.link || job.url || '';
+    if (!rawUrl) return '#';
+
+    try {
+        return new URL(rawUrl, window.location.origin).toString();
+    } catch (error) {
+        return '#';
+    }
+}
+
+function buildDescriptionPreview(job) {
+    const description = decodeHtmlEntities(job.description || '');
+    if (!description.trim()) return '';
+
+    const text = description
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    if (!text) return '';
+
+    return text.length > 240 ? `${text.slice(0, 240).trim()}...` : text;
+}
+
 // Elements
 const jobGrid = document.getElementById('job-grid');
 const loadingState = document.getElementById('loading-state');
@@ -58,9 +105,9 @@ function renderJobs(jobs) {
     }
 
     jobGrid.innerHTML = jobs.map(job => {
-        const date = new Date(job.scrapedAt).toLocaleDateString('en-US', {
-            month: 'short', day: 'numeric', year: 'numeric'
-        });
+        const date = formatJobDate(job);
+        const jobUrl = normalizeJobUrl(job);
+        const description = buildDescriptionPreview(job);
         
         return `
             <div class="job-card">
@@ -71,6 +118,12 @@ function renderJobs(jobs) {
                     </div>
                     <span class="source-badge source-${job.source}">${job.source}</span>
                 </div>
+
+                ${description ? `
+                <div class="job-description">
+                    ${description}
+                </div>
+                ` : ''}
                 
                 <div class="job-meta">
                     <div class="meta-item">
@@ -83,7 +136,7 @@ function renderJobs(jobs) {
                     </div>
                 </div>
                 
-                <a href="${job.link}" target="_blank" class="apply-btn">View Job <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8em; margin-left: 0.3rem;"></i></a>
+                <a href="${jobUrl}" target="_blank" rel="noopener noreferrer" class="apply-btn">View Job <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.8em; margin-left: 0.3rem;"></i></a>
             </div>
         `;
     }).join('');
